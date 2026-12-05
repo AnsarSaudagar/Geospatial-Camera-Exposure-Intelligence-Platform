@@ -1,0 +1,31 @@
+{
+  "dataset": "MEVA (clean, held-out)",
+  "date_utc": "2026-12-04 18:00:10 UTC",
+  "alpha_per_window": 0.01,
+  "window_seconds": 60.0,
+  "min_alarm_seconds": 1.0,
+  "fps_values": [
+    30.0
+  ],
+  "calibration": {
+    "clips": 28,
+    "windows": 105,
+    "hours": 1.75
+  },
+  "test": {
+    "clips": 20,
+    "windows": 73,
+    "hours": 1.217
+  },
+  "conformal_k": 1,
+  "calibrated_threshold": -1e-06,
+  "guarantee": {
+    "max_false_alarm_prob_per_window": 0.009434,
+    "max_expected_false_alarm_windows_per_hour": 0.566
+  },
+  "test_alarm_rate_per_window": {
+    "calibrated": 0.0,
+    "theta_low (tripped)": 0.753425,
+    "theta_high (degraded)": 0.753425
+  }
+}

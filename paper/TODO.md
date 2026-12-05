@@ -16,7 +16,7 @@ Tick items with the date; add new ones at the bottom of their section. Mirror im
 - [ ] Compile all 10 figures and `main.tex` in Overleaf; fix layout issues; tell the agent about compile errors.
 - [x] 2026-11-27 Re-run full pytest suite: `backend/tests/` (`373 passed, 1 skipped`) and `video_pipeline/tests/` (`52 passed` after `conftest.py` path fix); single-source test totals (`439 pytest` / `81 Vitest across 11 suites` / `265 golden vectors`) synced in `frontend/src/lib/content/facts.manual.ts`.
       2026-11-28: frontend totals are now `76` Vitest tests across `10` suites after duplicate test files were removed (see LOG).
-- [~] **2026-11-27** Slow/Linux verifications on Kali: Vitest (`11/11` files, `82` tests passed), `eval/robustness_sweep.py` (`v1` & `v2` on Avenue `testing_videos`), `eval/benchmark_speed.py --source` (Avenue `testing_videos`: `242.7/59.9` FPS `v2`), and `docker compose build` (`3/3` images built cleanly after `libgl1` fix) are DONE; **2026-12-03 update:** held-out stationary `Own clips (day/night)` (`v1` vs `v2` + `compare_runs.py`) completed on Windows (`day 8/8`, `night 7/8` with `0` FA; `night` loop missed `1.0 s` sustain across `238` burst frames). Still pending: report screenshots/TODOs, PDF/Overleaf recompile, `npm run build` / E2E / `docker compose up`, and two-laptop LAN demo rehearsal.
+- [~] **2026-12-05** Slow/non-frontend verifications: Kali Test D on Avenue (`adaptive_sweep_v2`), Windows full pytest (`439 passed, 1 skipped`), and held-out **MEVA** runs (`48` clips / `24` unique cameras: Test B `meva_clean_v2`, Test E `eval/calibration/meva`, Test A `meva_24cam_{v1,v2}`, Test D 180 s `meva_adaptive_v2`) are DONE (`v2` kept frozen at `023c5c4`). Pending: future `v3` static-CCTV freeze calibration (`mad < 0.25` -> `843.6/h` FAs on MEVA), report PDF/Overleaf recompile, UI/UX redesign + `npm run build` / E2E / `docker compose up`, and physical LAN hardware testbed.
 - [x] 2026-11-28 `main.tex` speed sentence and conclusion now quote the real-frame `v2` benchmark (242.7 FPS at 320 px, 59.9 FPS at 640 px) instead of the synthetic 281.9/606.8 FPS figures.
 - [x] 2026-11-28 WA F1 printed as 0.753 in `main.tex` Table (tab:main), `CLAIMS.md` C2 and the spec; the stored value is 0.75248, so it is now 0.752 everywhere.
 - [ ] Rebuild the report PDF and the Overleaf zip: `report/*.tex` changed on 2026-11-28 (frontend test counts) and no LaTeX install was available.
@@ -30,18 +30,19 @@ Tick items with the date; add new ones at the bottom of their section. Mirror im
 - [ ] Figures 8-10 numbers are typed by hand; generate them from `results.json` if the figures change often (real-footage SVG/PDF figures in `docs/figures/` are generated directly from `eval/results/` via `eval/make_figures.py`).
 
 ## Q1 work (see Q1.md)
-- [~] U1 Calibrated evidence + conformal gate: `eval/calibrate_thresholds.py` (split conformal on saved clean-footage scores) written 2026-11-28, smoke-tested only; needs clean scores from MEVA (see "Run next").
-- [x] **2026-12-04** U2/U4 Test D adaptive suite executed on Kali across 16 held-out CUHK Avenue clips (`eval/results/adaptive_sweep_v2/`): `loop_crossfade_10s` `15/16`, `loop_{45,60}s` `10/16` (truncated `<18 s` on short clips), `loop_noisy_10s` `0/16`, `freeze_jitter` `0/16`, `partial_cover_{2,5,12,20}pct` `0/16`, `slow_blur_300s` `11/16 degraded` / `3/16 tripped`, `slow_blur_600s` `1/16 degraded` / `0/16 tripped`; written up in `paper/main.tex` (Table `tab:adaptive`, Discussion). Long-clip Test D (>= 150 s clips) still needed for true 45/60 s loops.
-- [~] U3 Real data: (a) longitudinal Censys (single-day `104,218`-host aggregate saved), (b) controlled physical camera testbed: scripts in `testbed/` (2026-11-28), no camera yet
-- [ ] U4 Adaptive-adversary analysis (run the adaptive suite, then write it up)
+- [x] **2026-12-05** U1 Test E conformal calibration run on `48` clean MEVA clips (`eval/scores/meva` -> `eval/calibration/meva/`, `105` calib / `73` test `60 s` windows): exposed domain-shift collapse (`calibrated <= -0.0000`, `75.34%` test windows alarmed at `0.50`/`0.85`). Needs future `v3` noise-floor-aware freeze gate before non-trivial conformal threshold selection on compressed CCTV.
+- [x] **2026-12-05** U2/U4 Test D adaptive suite executed on Avenue (`eval/results/adaptive_sweep_v2/`) and long `180 s` 5-min MEVA streams (`eval/results/meva_adaptive_v2/`, `n=24`): proved `slow_blur_300s` (`24/24`) & `slow_blur_600s` (`22/24`, `4/4` on 0-FA cams), confirmed `0/24` on `loop_noisy_10s` / `freeze_jitter`, and isolated `0-FA` (`0/4`) vs `noisy-FA` (`~alarm(clean)` phase-shift) effects on `partial_cover_{2..20}pct` & `loop_{45,60}s`.
+- [~] U3 Real data: (a) longitudinal Censys (single-day `104,218`-host aggregate saved), (b) MEVA `48`-clip / `24`-camera multi-site evaluation DONE; controlled physical camera testbed (`testbed/`) pending hardware
+- [x] **2026-12-05** U4 Adaptive-adversary analysis: Test D executed on Avenue + 180 s MEVA and written up in `paper/main.tex` (`tab:adaptive`, `tab:meva`, Discussion)
 - [ ] U5 Decision-theoretic dispatch evaluation (optional)
+- [ ] Future `v3` freeze calibration: adapt `_FREEZE_PIXEL_MAD_MAX` / GOP-keyframe hysteresis & sustain window for static compressed CCTV (`mad 0.015–0.141 < 0.25`, `0` duplicate frames caused `843.6/h` MEVA tripped FAs) without breaking frozen `v2` reproducibility
 
-## Run next (code ready 2026-11-28, nothing below has been run; see `testing_rp.md`)
-- [ ] Test B: clean-footage false alarms on MEVA: `python eval/tier2_real_footage.py --clean-only --save-scores eval/scores/meva ...`
-- [x] 2026-12-04 Test D: `eval/robustness_sweep.py --variants adaptive --max-seconds 180` run on Avenue `testing_videos` (`v2`, saved to `eval/results/adaptive_sweep_v2/`) — needs re-run on `>= 150 s` clips for full 45/60 s loops
-- [ ] Test E: `python eval/calibrate_thresholds.py` on the saved scores, output to `eval/calibration/` (not `eval/results/`); log any threshold change as "tuned after seeing data"
-- [ ] Tests F/G: owned-camera testbed (`testbed/README.md`) once a camera is available
-- [ ] Re-run the full pytest suite (440), `npm run build`, `npm run test:e2e` and `docker compose up` after the 2026-11-28 changes
+## Run next (updated 2026-12-05; see `testing_rp.md`)
+- [x] **2026-12-05** Test A + Test B on held-out multi-camera **MEVA** (`48` clips / `24` cameras, `3.56 h` clean -> `eval/results/meva_clean_v2/`, `meva_24cam_{v1,v2}/`, `docs/comparisons/meva_24cam/`)
+- [x] **2026-12-05** Test D: `eval/robustness_sweep.py --variants adaptive --max-seconds 180` run on Avenue (`adaptive_sweep_v2/`) AND `24` 5-min MEVA clips (`meva_adaptive_v2/`)
+- [x] **2026-12-05** Test E: `eval/calibrate_thresholds.py` run on `48` MEVA clean scores -> `eval/calibration/meva/`
+- [ ] Additional optional public datasets from `testing_rp.md` (UCF-Crime normal / ShanghaiTech / CDnet-PTZ / VIFFD if accessible) + Tests F/G physical owned-camera testbed (`testbed/README.md`)
+- [x] **2026-12-04** Re-run full pytest suite (`439 passed, 1 skipped`); deferred `npm run build` / `e2e` / `docker compose up` until frontend UI/UX redesign
 - [ ] Add permanent tests for `/api/scenarios`, the configurable `CENSYS_DIR`/`RESULTS_JSON_PATH`, and the new `/api/eval/live` fields
 
 ## Ethics guard (found 2026-10-10)

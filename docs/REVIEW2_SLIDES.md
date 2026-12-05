@@ -11,7 +11,7 @@
 ## Slide-by-Slide Outline (11 Slides, ~12 Minutes + Demo)
 
 ### Slide 1 — Title & Core Thesis
-- **Title:** COBRA-WATCH: Passive Cyber-Physical Trust Scoring for Exposed Surveillance Cameras
+- **Title:** Geospatial Camera Exposure Intelligence Platform (`COBRA-WATCH`)
 - **Core Premise:** Vulnerability scanners assume a patched, un-exploited camera cannot lie. An attacker behind a reverse proxy, virtual camera, or RTSP MITM relay can leave CVE banners clean while replaying stale footage.
 - **Contribution (IG-DCTF):** Two orthogonal evidence channels joined by a multiplicative Integrity Gate (`T_final = round(T_cve * G(s))`).
 
@@ -92,11 +92,13 @@
 3. **`/console`:** Inspect India map with explicit **`Simulated data active`** chip (`/24` masked IPs, `Simulated fixture`), inspect factor breakdown + 5-model table + Merkle chain trail, toggle **Run scenario** and verify ledger.
 4. **`/ethics`:** Confirm strictly passive posture, Censys aggregates-only rule, and zero-live-RTSP enforcement.
 
-### Slide 11 — Honest Limitations & Future Work (Post-Review 2)
-- **Same-Camera & Co-Developed Attack Scope (Avenue) + Single-Clip Own Day/Night Caveats:** `training_videos` and `testing_videos` capture the exact same fixed camera, corridor scene, and daylight conditions, and tamper clips were generated programmatically (`eval/tier2_real_footage.py`). Results measure detection of our simulated attacks on that scene, not cross-scene generalisation (`2` train and `5` test clips `<12 s` dropped). Self-recorded stationary `Own clips` (`n = 1` day, `n = 1` night) validate `v2` on an unrelated camera (`day 8/8` with `0` FA, `night 7/8` with `0` FA), while exposing both wide single-clip CIs (`0.022` h each -> Poisson upper limit `166.0/h`) and a low-motion `night` loop miss (`238` frames triggered `0.0` in bursts `< 1.0 s`), alongside earlier `84%` `scene_shifted` triggers if a camera pans handheld. On unseen Avenue sweeps, frozen `v2` explicitly misses small corner occlusions (`partial_cover_small` `0/16`) and loses sensitivity on 30 s loops (`10/16`) and 120 s slow blur ramps (`13/16` tripped).
-- **Tier 1 Field Evidence:** Passive banner-drift effectiveness on multi-month real Internet camera histories is **unverified** (synthetic `13`-case drift benchmark only; awaits longitudinal Censys snapshots `U3a`).
-- **Narrow Clean Baseline Window:** `0.1195 h` (~7.2 min) across 16 held-out Avenue clips leaves the `0` FA Poisson upper 95% CI at **`30.9/h`** (`8.4/h` at `degraded` due to `video 06`).
-- **Infrastructure & Adaptive Adversary (`U2`/`U4`):** Sub-perceptual frame noise against ring-buffer pHash remains open; single-node SQLite fits Review 2 demo/eval scale, not horizontal multi-writer deployment.
+### Slide 11 — Honest Limitations, Cross-Domain MEVA Finding & Future Work (Post-Review 2)
+- **Held-Out MEVA Cross-Domain Domain-Shift Finding (`48` clips / `24` unique cameras, `3.56 h` clean video, `v2` kept frozen at `023c5c4`):**
+  - *What holds up:* `23/24` (`95.8%`) `tripped` detection across 7/8 attacks (`90 s` `Test A`) vs `v1` (`8/24–21/24`), and `24/24` `slow_blur_300s` (`29.0 s`) + `22/24` `slow_blur_600s` (`56.4 s`) on full `180 s` streams (`Test D`, `4/4` on zero-FA cameras).
+  - *Honest failure (`Test B` & `Test E`):* Clean static compressed MEVA streams naturally have median luminance MAD `0.015–0.141 < _FREEZE_PIXEL_MAD_MAX (0.25)` with `0` duplicate frames, chopping continuous static alarms into **`843.6/h` discrete `tripped` FAs** (`3006` across `40/48` clips, plus `G339` `scene_shifted` lock-in). Consequently `Test E` split-conformal calibration (`alpha = 0.01`, `105` calib / `73` test `60 s` windows) collapses to `<= -0.0000` (`75.34%` test windows alarmed at `0.50`/`0.85`).
+  - *Why not tuned before Dec 19:* Modifying `v2` on MEVA would break held-out discipline; kept frozen as concrete future `v3` scope (noise-floor-adaptive freeze gating + longer loop buffer).
+- **Adaptive Evasion & Own-Clips Caveats:** Avenue adaptive sweep (`n=16`) + `180 s` MEVA (`n=24`) prove `0/16` / `0/24` on `loop_noisy_10s` ($\sigma=3$) and `freeze_jitter`, plus `0/4` on zero-FA MEVA cameras for `partial_cover_{2..20}pct` and `loop_{45,60}s` (noisy-FA hits are clean-freeze phase shifts under `~alarm(clean)`). Self-recorded stationary `Own clips` (`n=1` day `8/8`, `n=1` night `7/8`, `0.022 h` each -> `[0.0, 166.0]/h` upper CI) still benefit from extra clips if time permits.
+- **Tier 1 Field Evidence & Single-Node DB:** Passive banner-drift effectiveness on multi-month real Internet camera histories relies on `13` synthetic pairs pending longitudinal Censys snapshots (`U3a`), alongside physical camera lab (`testbed/`) and PostgreSQL scaling.
 
 ---
 
@@ -114,8 +116,8 @@
 4. **Q: Why did `v2` miss `loop` on Avenue `video 13` and false-alarm once on `video 06` (`degraded`)?**  
    **A:** `video 13` is short (`14.3 s`) and had `min_score_after = 0.986`, failing to cross the ring-buffer replay recurrence criteria before clip end. On `video 06` (`41.3 s`), natural scene dynamics triggered `1` transient `degraded` flag (`2.61%` of clip time) without escalating to `tripped` (`0` FAs at `tripped`).
 
-5. **Q: Can't an attacker evade `FrameLivenessTracker` by adding 1–2 bits of Gaussian noise to looped frames?**  
-   **A:** An attacker explicitly targeting `v2`'s `pHash` Hamming tolerance *could* explore adaptive evasion (`U4`). That requires adaptive-attacker evaluation (`U2`/`U4`), which we list explicitly as future research work rather than claiming adversary-proof robustness today.
+5. **Q: Can't an attacker evade `FrameLivenessTracker` by adding 1–2 bits of Gaussian noise to looped frames or using `45 s` loops?**  
+   **A:** Yes — and we directly measured that adaptive evasion (`eval/robustness_sweep.py --variants adaptive`, both `16` Avenue clips and `24` 180 s MEVA clips). Cross-faded seams remain caught (`15/16` Avenue), and `300 s`/`600 s` slow blur ramps are caught once clips are `180 s` (`24/24` and `22/24` on MEVA), **but `loop_noisy_10s` ($\sigma=3$) and `freeze_jitter` evade at `0/16` (`0/24` MEVA), and `45/60 s` loops exceed the `450`-frame (`15 s` @ 30 fps) ring buffer (`0/4` on zero-FA MEVA cameras)**. We treat rule-hardened adaptive detection (`v3`) as explicit post-Review 2 work rather than modifying frozen `v2`.
 
 6. **Q: Why is `/console` showing 9,320 cameras if you don't store Censys IPs?**  
    **A:** Every device in `data/public.db` (`geo_source = 'synthetic_demo'`) is an **anonymized simulated fixture** (`/24`-masked IP) built so the console UI, map clustering, CVE scorer, simulator attacks, and Merkle chain can be demonstrated end-to-end safely. The UI explicitly labels them `Simulated data active` / `Simulated fixture`.

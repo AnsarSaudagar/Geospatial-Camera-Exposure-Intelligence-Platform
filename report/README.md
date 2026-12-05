@@ -8,8 +8,8 @@ Drafted strictly in the official **Ramrao Adik Institute of Technology (D. Y. Pa
 3. Click **Recompile** (`pdflatex -> bibtex -> pdflatex -> pdflatex`).
 
 ## Remaining `[TODO]` Items Before Review 2 Freeze
-- [ ] **Front matter (`report/prelude.tex` & `report/report.tex`):** Fill exact registered project title, all 4 team member full names + USNs + Roll Numbers, Supervisor full name (`Miss Gaikwad`), and Division Co-ordinator name.
-- [ ] **UI Screenshots (`report/chap4.tex` + `report/figures/`):** Capture screenshots of `/`, `/research`, `/lab`, `/console`, and `/ethics` running cleanly and embed them in Chapter 4.
-- [ ] **Manual Testing Matrix (`report/chap4.tex`):** Add More's manual two-laptop test checklist on `90f3265`.
-- [ ] **Appendices A/B/C (`report/report.tex`):** Attach signed Weekly Progress Report pages, approved Plagiarism Report PDF, and confirmed IPR/copyright status.
-- [ ] **References (`report/san.bib`):** Kavtik to verify/clean entries marked `note = {VERIFY}` against DOIs/proceedings before final export.
+- [ ] **Front matter (`report/prelude.tex` & `report/report.tex`):** Names and roll numbers of all 4 members (`Aditya Ghadi 23CE1216`, `Aditya More 23CE1125`, `Akhade Kavtik 23CE1226`, `Ankita Devi 23CE1157`) and the registered title (`Geospatial Camera Exposure Intelligence Platform (COBRA-WATCH)`) are filled in; still confirm **`Prof.` vs `Miss`** styling for supervisor Vishakha Gaikwad, fill the literal **`[TODO: Name of Division Co-ordinator]`** placeholder (`prelude.tex:21` & `report.tex:85`), and add separate PRNs/USNs only if RAIT requires them alongside roll numbers.
+- [ ] **UI Screenshots (`report/chap4.tex` + `report/figures/`):** Capture screenshots of the frozen `/`, `/research`, `/lab`, `/console`, and `/ethics` UI and embed them in Chapter 4.
+- [ ] **Manual Testing Matrix (`report/chap4.tex`):** Add More's manual two-laptop test checklist on the frozen UI build.
+- [ ] **Appendices A/B & Overleaf Recompile (`report/report.tex`):** Attach signed Weekly Progress Report pages and approved Plagiarism Report PDF (Appendix C repo URL fixed), then recompile `report/report.tex` in Overleaf so `report/draft_report.pdf` includes the synced Review 2 + MEVA sections.
+- [x] **References & MEVA Evaluation (`report/san.bib`, `chap4.tex`, `chap5.tex`):** All `14` `VERIFY` bibliography entries verified on 2026-12-04, and MEVA `48`-clip / `24`-camera (`Tests A/B/D/E`) + Avenue `Test D` adaptive results/limitations synced cleanly while keeping `v2` frozen (`023c5c4`).

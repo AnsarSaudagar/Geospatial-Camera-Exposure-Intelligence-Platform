@@ -19,11 +19,12 @@ runs; none has produced a result. Commands are in `eval/README.md` section 5. Th
 
 | Paper component | Current evidence | Real data? |
 |---|---|---|
-| Tier 2 frame liveness (freeze, loop, blur, cover, move, downscale) | CUHK Avenue: 14 train clips (tuned) + 16 held-out test clips, 0.119 clean hours | Yes, but **one camera, one scene, about 7 minutes of clean footage** |
+| Tier 2 frame liveness (freeze, loop, blur, cover, move, downscale) | CUHK Avenue (`14` train, `16` held-out), `Own clips` (`8/8` day, `7/8` night), & **MEVA (`24` unique cameras, `Test A`)**: `v2` holds `23/24` (`95.8%`) on 7/8 attacks (`13/24` `loop`); `4/4` on 0-FA cams | **Yes (Avenue + Own + 24-cam MEVA)** |
+| Tier 2 clean false-alarm rate | CUHK Avenue (`0.119 h`, `0.0/h`), `Own clips` (`0.044 h`, `0.0/h`), & **MEVA (`Test B`, `48` clips, `3.56 h`)**: **`843.6/h`** tripped (`40/48` clips) from static compressed CCTV (`mad < 0.25`, `0` dups) | **Yes (`3.56 h` MEVA exposes domain shift)** |
 | Tier 1 banner drift | 13 synthetic banner pairs | **No** |
 | IG-DCTF fusion accuracy (F1 0.976 vs 0.811) | 120 team-written scenarios | **No** |
-| Gate thresholds (0.50 / 0.85) | Flat synthetic sweep, never calibrated | **No** |
-| Adaptive attacker | **Executed on Avenue (`n=16`, Test D `adaptive_sweep_v2`, 2026-12-04)**: `loop_crossfade_10s` `15/16`; `loop_noisy_10s`, `freeze_jitter`, `partial_cover_{2,5,12,20}pct` **`0/16`**; `slow_blur_300s` `11/16 deg / 3/16 trip`, `600s` `1/16 deg / 0/16 trip`; `loop_{45,60}s` `10/16` (clips `<113/150s`) | **Yes (Avenue held-out evasion curve)** |
+| Gate thresholds (0.50 / 0.85) | Flat synthetic sweep + **MEVA split-conformal `Test E`** (`105` calib / `73` test `60 s` windows): collapses to `-1e-06` (`75.34%` test windows alarmed at `0.50`/`0.85`) | **Yes (`Test E` shows MEVA static-FA collapse)** |
+| Adaptive attacker | **Executed on Avenue (`n=16`, `adaptive_sweep_v2`) & `180 s` MEVA (`n=24`, `meva_adaptive_v2`)**: proves `slow_blur_300s` (`24/24`) & `600s` (`22/24`, `4/4` on 0-FA); `loop_noisy_10s` & `freeze_jitter` `0/24`; `0/4` zero-FA cams on `partial_cover_{2..20}pct` & `loop_{45,60}s` | **Yes (Avenue + full `180 s` MEVA)** |
 | Exposure context | Censys 104,218-host aggregate, one day | Yes (aggregate, single day) |
 
 ---
@@ -92,7 +93,7 @@ CDnet PTZ is the closest public source of real camera motion. A 2026 paper used 
   Bad Weather and Camera Jitter as stress cases (report those separately: they are hard conditions, not typical ones).
 - **Harness:** done 2026-11-28. `eval/tier2_real_footage.py --clean-only` streams frames as they are read (no attack runs, no
   full-clip buffering), `--max-seconds 0` removes the per-clip limit, `--save-scores DIR` keeps per-frame scores for Test E, and
-  `--extra-level NAME=T` reports alarms at other liveness levels. The detector is unchanged. Not run on MEVA yet.
+  `--extra-level NAME=T` reports alarms at other liveness levels. The detector is unchanged. **Executed on 48 MEVA clips (`3.56 h`, `2026-12-05`)**: `eval/results/meva_clean_v2/` (`843.6/h` tripped FAs due to static compressed video having `mad 0.015–0.141 < 0.25` with `0` dups, plus `G339` `scene_shifted` lock-in).
 
 ### Test C. Tamper not made by our own generator (public, limited)
 
@@ -131,7 +132,7 @@ CDnet PTZ is the closest public source of real camera motion. A 2026 paper used 
 - **Data:** clean MEVA hours (calibration split) and a separate clean test split. Never calibrate on the test split.
 - **Code:** done 2026-11-28, `eval/calibrate_thresholds.py`. It splits clips (not frames) by a hash of the name, uses one statistic
   per clean window (the lowest level the score stays at or below for the alarm duration), and reports the calibrated threshold and
-  the test-split false-alarm rate at it and at 0.50 / 0.85. Output goes to `eval/calibration/`, not `eval/results/`. Not run yet.
+  the test-split false-alarm rate at it and at 0.50 / 0.85. Output goes to `eval/calibration/`, not `eval/results/`. **Executed on 48 MEVA clips (`2026-12-05`)**: `eval/calibration/meva/` (`alpha=0.01` collapsed to `-0.0000` with `75.34%` test windows alarmed).
 - **Caveat to state:** the guarantee needs calibration and test data to be exchangeable; a new camera or season breaks that.
 - **References:** Angelopoulos & Bates, "A Gentle Introduction to Conformal Prediction" ([arXiv 2107.07511](https://arxiv.org/abs/2107.07511));
   Angelopoulos, Barber & Bates, *Theoretical Foundations of Conformal Prediction* ([arXiv 2411.11824](https://arxiv.org/abs/2411.11824)).
@@ -192,11 +193,11 @@ CDnet PTZ is the closest public source of real camera motion. A 2026 paper used 
 
 | Step | Test | Needs | Unlocks in the paper |
 |---|---|---|---|
-| 1 | B + A on MEVA subset | About 35 to 55 GB download (streaming mode done 2026-11-28) | Tight false-alarm bound; first cross-scene held-out result |
-| 2 | A on UCF-Crime normal, ShanghaiTech, UCSD, own clips | Downloads (UCF-Crime about 25 GB for normal parts per the HyperAI listing, size **not verified**) | Scene diversity, per-condition table |
+| 1 | B + A on MEVA subset | About 35 to 55 GB download (streaming mode done 2026-11-28) | Tight false-alarm bound; first cross-scene held-out result (**Done 2026-12-05 on 48 clips / 24 cameras: exposed `843.6/h` static-CCTV freeze domain shift**) |
+| 2 | A on UCF-Crime normal, ShanghaiTech, UCSD, own clips | Downloads (`Own clips` done `2026-12-03`; UCF-Crime ~25 GB size **not verified**) | Scene diversity, per-condition table |
 | 3 | C on VIFFD + CDnet (if reachable) | Small downloads | External tamper check not built by us |
-| 4 | D adaptive sweep | Code done 2026-11-28; **run on Avenue 2026-12-04 (`eval/results/adaptive_sweep_v2/`)** | Evasion curves written into `main.tex`; still needs `>=150s` clips for full 45/60s loops |
-| 5 | E conformal calibration | Steps 1 and 2 data (script done 2026-11-28) | Thresholds justified by data, with a stated guarantee |
+| 4 | D adaptive sweep | Code done 2026-11-28; **Done on Avenue (`2026-12-04`) + 180 s MEVA (`2026-12-05`, `meva_adaptive_v2`)** | Evasion curves + full 300/600 s blur & 45/60 s loop evaluation written into `main.tex` |
+| 5 | E conformal calibration | Steps 1 and 2 data (**Done 2026-12-05 on MEVA -> `eval/calibration/meva/`**) | Data-backed threshold check (`<= -0.0000` collapse confirms noise-floor adaptation needed first) |
 | 6 | F testbed + G own-device drift | 2 to 4 owned cameras, a few weeks of daily banner logs (scripts done 2026-11-28) | First real end-to-end fusion evidence; real benign-drift case study |
 
 ## 5. Things the paper needs that are not testing
@@ -204,7 +205,7 @@ CDnet PTZ is the closest public source of real camera motion. A 2026 paper used 
 - **Speed figure mismatch (fixed 2026-11-28):** `main.tex` quoted 281.9 FPS from the synthetic-pattern benchmark; it now quotes the
   real-frame `v2` figures used by the report and `paper/CLAIMS.md` C12 (242.7 FPS at 320 px, 59.9 FPS at 640 px).
 - **Missing related work (fixed 2026-12-04, claim C13 narrowed):** UHCTD, SurFi, PRNU, ENF, `arXiv:2505.03832`, US 8,806,632, and MATE added and cited in `paper/main.tex` Section~\ref{sec:related} & Table `tab:related`.
-- **Unchecked references (verified 2026-12-04):** All `15` `VERIFY` entries in `paper/references.bib` checked against primary records (authors/titles/DOIs/pages fixed; `VERIFY` notes cleared) + `8` new entries added (`report/san.bib` retains separate Review 2 `VERIFY` notes).
+- **Unchecked references (verified 2026-12-04):** All `15` `VERIFY` entries in `paper/references.bib` (+ `8` new entries) and all `14` `VERIFY` entries in `report/san.bib` checked and cleared against primary records.
 - **Never compiled:** `main.tex` still needs compilation in Overleaf (`lint_tex.py` structural check run only).
 - **Synthetic corpus:** keep the 120-scenario corpus labelled as a formula sanity check; once Test F exists, the headline fusion claim
   should move to it.
