@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { Section } from '@/components/layout/section';
 import { SourceNote } from '@/components/ui/source-note';
+import { Viewfinder } from '@/components/ui/viewfinder';
 import { facts } from '@/lib/content/facts.generated';
 import { manualFacts } from '@/lib/content/facts.manual';
 import { f2, f3 } from '@/lib/format';
@@ -77,11 +78,20 @@ export function WalkTheGate() {
   }, []);
 
   return (
-    <Section id="method" title="Walk the gate" className="pb-0 md:pb-0">
+    <Section id="method" index={2} title="Walk the gate" className="pb-0 md:pb-0">
       <div className="lg:grid lg:grid-cols-2 lg:gap-16">
         <div className="hidden lg:block" data-stage="sticky">
-          <div className="sticky top-24 h-[calc(100dvh-8rem)] rounded-panel border border-line bg-ink-1 p-8">
+          <div className="sticky top-20 h-[calc(100dvh-7rem)] rounded-panel border border-line bg-ink-1 p-8">
             <GateStage step={active} />
+            <Viewfinder inset="inset-4" />
+            <p
+              aria-hidden
+              className="num absolute bottom-5 left-8 text-xs tracking-[0.16em] text-bone-2"
+            >
+              <span className="text-signal">{String(active + 1).padStart(2, '0')}</span>
+              {' / '}
+              {String(PANELS.length).padStart(2, '0')}
+            </p>
           </div>
         </div>
         <ol className="flex flex-col">
@@ -96,13 +106,19 @@ export function WalkTheGate() {
             >
               <div
                 data-stage="inline"
-                className="h-[60vh] min-h-64 rounded-panel border border-line bg-ink-1 p-6 lg:hidden"
+                className="relative h-[60vh] min-h-64 rounded-panel border border-line bg-ink-1 p-6 lg:hidden"
               >
                 <GateStage step={i} />
+                <Viewfinder inset="inset-3" />
               </div>
-              <h3 className="text-3xl font-semibold tracking-tight">{GATE_STEPS[i]}</h3>
+              <h3 className="flex items-baseline gap-4 text-3xl font-semibold tracking-tight">
+                <span aria-hidden className="num text-sm font-normal text-signal">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                {GATE_STEPS[i]}
+              </h3>
               <p className="text-body measure text-bone-2">{p.text}</p>
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col gap-1 border-l-2 border-signal pl-5">
                 <span className="num text-4xl font-medium tracking-tight">{p.metric}</span>
                 <span className="text-sm text-bone-2">
                   {p.label}

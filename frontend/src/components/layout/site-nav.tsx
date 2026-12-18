@@ -15,22 +15,22 @@ const linkClass =
   'rounded-chip px-1 py-2 text-sm text-bone-2 underline-offset-[10px] transition-surface hover:text-bone aria-[current=page]:text-bone aria-[current=page]:underline aria-[current=page]:decoration-signal aria-[current=page]:decoration-2';
 
 /**
- * Floating glass pill (FRONTEND_SPEC.md section 7.1), detached 16 px from the top, 56 px high, one of the two
- * places glass is allowed. From 1024 up it shows the links; below that the links live in a full-screen overlay.
- * The hide-on-scroll behaviour and the sliding underline are added with the animation system (phase 6).
+ * Top bar (FRONTEND_SPEC.md section 7.1, revised 2026-12-18): full width, flush with the top, 56 px high, a hairline
+ * underneath, one of the two places glass is allowed. Logo left, links and the console button right. From 1024 up it
+ * shows the links; below that the links live in a full-screen overlay.
  */
 export function SiteNav() {
   const pathname = usePathname();
   const [open, setOpen] = React.useState(false);
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-4 z-nav flex justify-center px-4">
-      <div className="glass pointer-events-auto flex h-14 w-full max-w-fit items-center gap-4 rounded-control border border-line pl-5 pr-2 lg:gap-8">
-        <Link href={ROUTES.home} aria-label="COBRA-WATCH, home" className="rounded-chip">
-          <Logo markSize={32} />
+    <header className="glass fixed inset-x-0 top-0 z-nav border-b border-line">
+      <div className="page-container flex h-14 items-center gap-4 lg:gap-8">
+        <Link href={ROUTES.home} aria-label="COBRA-WATCH, home" className="mr-auto rounded-chip">
+          <Logo markSize={28} />
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-6 lg:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-7 lg:flex">
           {NAV_LINKS.map((item) => (
             <Link
               key={item.href}

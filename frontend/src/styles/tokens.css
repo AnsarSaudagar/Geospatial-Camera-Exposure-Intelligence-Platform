@@ -40,6 +40,23 @@
   /* Motion durations (src/lib/animations/tokens.ts is added with the animation system in Phase 6) */
   --dur-micro: 160ms;
   --dur-short: 260ms;
+
+  /* Corner radii behind the radius tokens below. The (site) pages override these in .site-skin. */
+  --r-control: 9999px;
+  --r-panel: 14px;
+  --r-input: 10px;
+  --r-chip: 6px;
+}
+
+/*
+ * Marketing and reference pages (the (site) layout): squarer corners than the console. Controls and panels read as
+ * printed rules and labels, not pills and cards. Colour is unchanged.
+ */
+.site-skin {
+  --r-control: 3px;
+  --r-panel: 4px;
+  --r-input: 3px;
+  --r-chip: 2px;
 }
 
 /*
@@ -63,11 +80,11 @@
 
   /* Radius lock: controls are pills; panels 14; inputs 10; chips 6. Canvases and the map have none. */
   --radius-*: initial;
-  --radius-control: 9999px;
+  --radius-control: var(--r-control);
   --radius-full: 9999px;
-  --radius-panel: 14px;
-  --radius-input: 10px;
-  --radius-chip: 6px;
+  --radius-panel: var(--r-panel);
+  --radius-input: var(--r-input);
+  --radius-chip: var(--r-chip);
 
   /* No drop shadows on dark */
   --shadow-*: initial;

@@ -121,11 +121,12 @@ test.describe('navigation', () => {
       const b = await box(menuButton);
       expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44);
     }
-    const pill = await box(page.locator('header').first().locator('> div'));
-    expect(pill.height).toBeCloseTo(56, 0);
-    expect(pill.y).toBeCloseTo(16, 0);
-    expect(pill.x).toBeGreaterThanOrEqual(0);
-    expect(pill.x + pill.width).toBeLessThanOrEqual(w);
+    // Full-width bar flush with the top (revised 2026-12-18; was a pill 16 px from the top)
+    const bar = await box(page.locator('header').first().locator('> div'));
+    expect(bar.height).toBeCloseTo(56, 0);
+    expect(bar.y).toBeCloseTo(0, 0);
+    expect(bar.x).toBeGreaterThanOrEqual(0);
+    expect(bar.x + bar.width).toBeLessThanOrEqual(w);
   });
 
   test('the overlay opens, traps focus, closes on Escape and returns focus', async ({ page }) => {

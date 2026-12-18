@@ -51,7 +51,7 @@ export function Process() {
   const current = STEPS[active] ?? STEPS[0];
 
   return (
-    <Section id="run-it" title="Run it">
+    <Section id="run-it" index={8} title="Run it">
       <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <ol className="flex flex-col">
           {STEPS.map((s, i) => (
@@ -61,10 +61,14 @@ export function Process() {
                 refs.current[i] = el;
               }}
               data-step={i}
-              className={`flex flex-col gap-4 border-l-2 py-8 pl-6 md:pl-8 lg:min-h-48 ${i <= active ? 'border-signal' : 'border-line-strong'}`}
+              className={`relative flex flex-col gap-4 border-l py-8 pl-7 md:pl-10 lg:min-h-48 ${i <= active ? 'border-signal' : 'border-line-strong'}`}
             >
-              <h3 className="text-xl font-semibold tracking-tight">
-                <span className="num mr-3 text-sm text-bone-2">
+              <span
+                aria-hidden
+                className={`absolute -left-[5px] top-[2.55rem] size-[9px] rounded-full border transition-surface ${i <= active ? 'border-signal bg-signal' : 'border-line-strong bg-ink-0'}`}
+              />
+              <h3 className="flex items-baseline gap-4 text-xl font-semibold tracking-tight">
+                <span className="num text-xs font-normal tracking-[0.16em] text-bone-2">
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 {s.title}
@@ -76,7 +80,7 @@ export function Process() {
           ))}
         </ol>
         <div className="hidden lg:block">
-          <div className="sticky top-24">
+          <div className="sticky top-20">
             <CodeBlock code={current.code} label={current.label} />
           </div>
         </div>

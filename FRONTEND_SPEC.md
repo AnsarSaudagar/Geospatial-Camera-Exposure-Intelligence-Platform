@@ -249,7 +249,7 @@ Button labels are `ink-0` on `signal` (9.5:1), never white on amber. The logo on
 
 ### 5.3 Shape, space, depth
 
-- **Radius lock:** controls are full pill; panels and cards 14 px; inputs 10 px; chips 6 px; WebGL canvases and the map have no radius (they bleed).
+- **Radius lock:** controls are full pill; panels and cards 14 px; inputs 10 px; chips 6 px; WebGL canvases and the map have no radius (they bleed). *(Revised 2026-12-18: on the `(site)` pages `.site-skin` overrides these to controls 3 px, panels 4 px, inputs 3 px, chips 2 px; the console keeps the values above.)*
 - **Spacing:** 4 px base. Landing sections `py-28 md:py-36`; console on an 8 px grid.
 - **Container:** `max-w-[1360px] mx-auto px-5 md:px-8`.
 - **Depth:** no drop shadows on dark. Elevation is tone (ink-1 to ink-2) plus a 1 px inner highlight `inset 0 1px 0 rgb(231 234 227 / 0.06)`.
@@ -313,7 +313,7 @@ One continuous story: **"A secure camera can still lie."** The hood introduced i
 
 ### 7.1 Navigation
 
-Floating pill, detached 16 px from the top, centred, `max-w-fit`, glass as in 5.3, height 56 px. Left: mark + wordmark. Right: links + **Open console** (MagneticButton, small). Hides on scroll down and returns on scroll up (Anime.js `onScroll` direction, no raw scroll listener). The active link's underline slides between links (`dur.short`). Mobile: mark + two-line hamburger that morphs to an X, opening a full-screen ink overlay with staggered links. *Purpose: state, and getting out of the way of reading.*
+*(Revised 2026-12-18: full-width bar flush with the top, hairline underneath, glass as in 5.3, height 56 px; the floating pill below is superseded.)* Floating pill, detached 16 px from the top, centred, `max-w-fit`, glass as in 5.3, height 56 px. Left: mark + wordmark. Right: links + **Open console** (MagneticButton, small). Hides on scroll down and returns on scroll up (Anime.js `onScroll` direction, no raw scroll listener). The active link's underline slides between links (`dur.short`). Mobile: mark + two-line hamburger that morphs to an X, opening a full-screen ink overlay with staggered links. *Purpose: state, and getting out of the way of reading.*
 
 ### 7.2 Hero (asymmetric split, `min-h-[100dvh]`, top padding <= `pt-24`)
 

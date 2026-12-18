@@ -22,9 +22,9 @@ const MODELS = [
 /** Horizontal bar with no background track: width is the value itself. */
 function Bar({ value, hero }: { value: number; hero?: boolean }) {
   return (
-    <div className="h-3 w-full">
+    <div className="h-2 w-full border-l border-line-strong">
       <div
-        className={cn('h-full rounded-chip', hero ? 'bg-signal' : 'bg-bone-2')}
+        className={cn('h-full', hero ? 'bg-signal' : 'bg-bone-3')}
         style={{ width: `${(value * 100).toFixed(2)}%` }}
       />
     </div>
@@ -64,9 +64,9 @@ export function Results() {
   const tests = manualFacts['eval.tests'].value;
 
   return (
-    <Section id="results" title="Results, with their limits" headerExtra={<SyntheticChip />}>
+    <Section id="results" index={4} title="Results, with their limits" headerExtra={<SyntheticChip />}>
       <div className="flex flex-col gap-16">
-        <div className="flex flex-col gap-4 rounded-panel border border-line bg-ink-1 p-6">
+        <div className="flex flex-col gap-5 border-l-2 border-signal bg-ink-1 py-6 pl-6 pr-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="text-xl font-semibold tracking-tight">Real Tier 2 video evaluation</h3>
             <Badge tone={realResults.available ? 'signal' : 'neutral'}>
@@ -78,7 +78,7 @@ export function Results() {
               {realResults.runs.map((run) => {
                 const cl = run.levels.tripped.clean;
                 return (
-                  <li key={run.id} className="border-t border-line pt-3 first:border-t-0 first:pt-0">
+                  <li key={run.id} className="border-t border-line pt-4 first:border-t-0 first:pt-0">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-sm font-medium text-bone">
                         {run.dataset} ({run.date})
@@ -119,13 +119,13 @@ export function Results() {
             F1 on the synthetic corpus, positive class fabricated
             <SourceNote fact={facts['res.model.igdctf']} />
           </p>
-          <ul aria-label="F1 by model" className="mt-4 flex flex-col gap-7">
+          <ul aria-label="F1 by model" className="mt-6 flex flex-col divide-y divide-line border-y border-line">
             {MODELS.map(({ name, fact, hero }) => {
               const v = fact.value;
               return (
                 <li
                   key={name}
-                  className="grid gap-x-6 gap-y-2 md:grid-cols-[9rem_1fr_4.5rem] md:items-center"
+                  className="grid gap-x-6 gap-y-2 py-5 md:grid-cols-[9rem_1fr_4.5rem] md:items-center"
                 >
                   <span className={cn('text-base', hero ? 'font-medium text-bone' : 'text-bone-2')}>
                     {name}
@@ -146,7 +146,7 @@ export function Results() {
 
         <ul
           aria-label="Supporting figures"
-          className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4"
+          className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4 [&>li]:border-t [&>li]:border-line-strong [&>li]:pt-5"
         >
           <li>
             <Stat

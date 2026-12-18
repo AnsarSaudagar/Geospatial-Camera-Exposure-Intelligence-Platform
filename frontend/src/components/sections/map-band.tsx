@@ -13,6 +13,7 @@ export function MapBand() {
   return (
     <Section
       id="map"
+      index={6}
       title="Seen from above"
       bleed
       headerExtra={

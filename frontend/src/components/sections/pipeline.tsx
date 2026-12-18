@@ -26,13 +26,25 @@ const STAGES = [
 export function Pipeline() {
   const oh = facts['res.overhead'];
   return (
-    <Section id="pipeline" title="From event to ledger">
+    <Section id="pipeline" index={5} title="From event to ledger">
       <ol className="grid gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-6">
         {STAGES.map((s, i) => (
           <li
             key={s.name}
-            className="relative flex flex-col gap-3 border-t border-line-strong pt-4"
+            className={cn(
+              'relative flex flex-col gap-3 border-t pt-6',
+              s.name === 'The gate' ? 'border-signal' : 'border-line-strong',
+            )}
           >
+            <span
+              aria-hidden
+              className={cn(
+                'absolute -top-[5px] left-0 size-[9px] rounded-full border',
+                s.name === 'The gate'
+                  ? 'border-signal bg-signal'
+                  : 'border-line-strong bg-ink-0',
+              )}
+            />
             <span className="num text-sm text-bone-2" aria-hidden>
               {String(i + 1).padStart(2, '0')}
             </span>
@@ -54,7 +66,7 @@ export function Pipeline() {
           </li>
         ))}
       </ol>
-      <ul className="mt-14 grid gap-8 md:grid-cols-3">
+      <ul className="mt-16 grid gap-8 border-t border-line pt-8 md:grid-cols-3">
         {[
           'Writes carry an idempotency key and a timestamp, and stale or repeated events are rejected.',
           'Every decision is a Merkle-chained audit entry that can be verified later.',

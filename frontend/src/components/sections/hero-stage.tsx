@@ -35,7 +35,7 @@ export function HeroStage() {
       }
       // Bring up the page's feed field (mounted by FeedLayer on the landing page) with an amber pool behind the hood.
       feedBus.with((feed) => {
-        Object.assign(feed.S, { accentX: 0.74, accentY: 0.5, accent: 0.14 });
+        Object.assign(feed.S, { accentX: 0.74, accentY: 0.5, accent: 0.08 });
         if (reduced) {
           feed.S.intro = 1;
           feed.invalidate();
